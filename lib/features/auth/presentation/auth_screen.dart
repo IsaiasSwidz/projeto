@@ -221,10 +221,6 @@ class _AuthScreenState extends State<AuthScreen> {
                                         : 'Criar uma conta',
                                   ),
                                 ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Demo local: as contas criadas ficam em memória enquanto a aplicação estiver aberta.',
-                                ),
                               ],
                             ),
                           ),
