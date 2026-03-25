@@ -23,6 +23,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _passwordController = TextEditingController();
 
   bool _isRegisterMode = false;
+  bool _autoValidate = false;
 
   @override
   void dispose() {
@@ -33,6 +34,10 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    setState(() {
+      _autoValidate = true;
+    });
+
     final isValid = _formKey.currentState?.validate() ?? false;
     if (!isValid) {
       return;
@@ -61,6 +66,15 @@ class _AuthScreenState extends State<AuthScreen> {
         SnackBar(content: Text(widget.controller.errorMessage!)),
       );
     }
+  }
+
+  void _toggleMode() {
+    setState(() {
+      _isRegisterMode = !_isRegisterMode;
+      _autoValidate = false;
+    });
+
+    _formKey.currentState?.reset();
   }
 
   @override
@@ -136,6 +150,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         return SectionCard(
                           child: Form(
                             key: _formKey,
+                            autovalidateMode: _autoValidate
+                                ? AutovalidateMode.onUserInteraction
+                                : AutovalidateMode.disabled,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -157,6 +174,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 const SizedBox(height: 24),
                                 if (_isRegisterMode) ...[
                                   TextFormField(
+                                    key: const ValueKey('register_name'),
                                     controller: _nameController,
                                     validator: (value) => Validators.required(
                                       value,
@@ -170,6 +188,9 @@ class _AuthScreenState extends State<AuthScreen> {
                                   const SizedBox(height: 16),
                                 ],
                                 TextFormField(
+                                  key: ValueKey(
+                                    _isRegisterMode ? 'register_email' : 'login_email',
+                                  ),
                                   controller: _emailController,
                                   validator: Validators.email,
                                   decoration: const InputDecoration(
@@ -179,6 +200,11 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
+                                  key: ValueKey(
+                                    _isRegisterMode
+                                        ? 'register_password'
+                                        : 'login_password',
+                                  ),
                                   controller: _passwordController,
                                   obscureText: true,
                                   validator: Validators.password,
@@ -210,11 +236,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 TextButton(
                                   onPressed: widget.controller.isLoading
                                       ? null
-                                      : () {
-                                          setState(() {
-                                            _isRegisterMode = !_isRegisterMode;
-                                          });
-                                        },
+                                      : _toggleMode,
                                   child: Text(
                                     _isRegisterMode
                                         ? 'Já tenho conta'
